@@ -532,8 +532,12 @@
     overflow-y: auto;
     overflow-x: hidden;
     border-radius: 16px;
+      scrollbar-width: none;       /* Firefox */
+    -ms-overflow-style: none;
 }
-
+#bets-list-container::-webkit-scrollbar {
+    display: none;               /* Chrome / Safari */
+}
 
 
 
