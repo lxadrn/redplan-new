@@ -284,7 +284,7 @@
 
 /* BOTTOM SECTION */
 
-#live-progress-bottom {
+/* #live-progress-bottom {
     width: calc(100% - 10px);
     flex: 1;
     min-height: 0;
@@ -295,7 +295,48 @@
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
+} */
+
+
+
+
+
+
+#live-progress-bottom {
+    width: calc(100% - 10px);
+    height: 15px;
+    flex: 0 0 13px;
+    min-height: 0;
+
+    margin: 0px 5px 5px 5px;
+
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
 }
+
+#live-progress-bar {
+    width: calc(100% - 10px);
+    height: 8px;
+    flex: 0 0 8px;
+
+    padding: 2px;
+    background: #1b1c1d;
+    border-radius: 20px;
+    box-sizing: border-box;
+    overflow: hidden;
+    margin: 0 4px;
+}
+
+
+
+
+
+
+
+
+
 
 
 /* BET COUNT */
@@ -346,7 +387,7 @@
 
 /* PROGRESS BAR */
 
-#live-progress-bar {
+/* #live-progress-bar {
     width: calc(100% - 10px);
     height: 7px;
     flex-shrink: 0;
@@ -360,14 +401,49 @@
     overflow: hidden;
 
     margin: 0px 4px 0px 4px;
-}
+} */
 
 #live-progress-fill {
     width: 70%;
     height: 100%;
 
-    background: #28A909;
+    background: #427F00;
     border-radius: 20px;
 
     transition: width .25s ease;
+}
+.previous-result-title {
+    margin-bottom: 2px;
+    color: #bbbfc5;
+    text-align: center;
+
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    -webkit-text-stroke: 0.2px;
+    letter-spacing: -.18px;
+
+    font-feature-settings: "lnum" 1, "tnum" 1;
+    font-variant-numeric: lining-nums tabular-nums;
+}
+
+.previous-result-value {
+    color: rgb(145, 62, 248);
+    text-align: center;
+
+    font-family: 'Inter', sans-serif;
+    font-size: 24px;
+    font-style: normal;
+    font-weight: 700;
+    line-height: normal;
+    -webkit-text-stroke: 0.2px;
+    font-feature-settings: "lnum" 1, "tnum" 1;
+    font-variant-numeric: lining-nums tabular-nums;
+}
+
+#previouseBetLayout {
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 2px;
 }
