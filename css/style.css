@@ -951,7 +951,7 @@ body {
         position: relative;
         flex: 0 0 500px;
         width: auto;
-        height: 610px;
+        height: 500px;
         min-width: 0;
         margin: 4px;
         display: flex;
@@ -996,6 +996,11 @@ body {
     .progress-bottom-image img {
         width: 55%;
     }
+        #previous-history {
+        flex: 0 0 600px;
+        height: 600px;
+    }
+
 
 
 }

@@ -14,6 +14,7 @@
     <link rel="stylesheet" href="css/bet-1.css">
     <link rel="stylesheet" href="css/bet-2.css">
     <link rel="stylesheet" href="css/popup.css">
+    <link rel="icon" type="image/png" href="assets/images/favicon.png">
 </head>
 
 <body>
@@ -70,11 +71,9 @@
                     <div class="history-tab active" data-tab="all-bets">
                         All Bets
                     </div>
-
                     <div class="history-tab" data-tab="previous">
                         Previous
                     </div>
-
                     <div class="history-tab" data-tab="top">
                         Top
                     </div>
@@ -82,16 +81,14 @@
 
             <!-- HISTORY CONTENT -->
                 <div id="history-content">
-
                     <div id="history-top-container">
+
                         <div id="liveBetProgressLayout" class="history-panel active">
 
                             <!-- TOP SECTION -->
                             <div id="live-progress-top">
-
                                 <!-- PROFILE IMAGES -->
                                 <div id="live-progress-profiles">
-
                                     <img src="assets/profile/av4.png" alt="">
                                     <img src="assets/profile/av9.png" alt="">
                                     <img src="assets/profile/av1.png" alt="">
@@ -134,15 +131,12 @@
 
                         </div>
                         <div id="previouseBetLayout" class="history-panel">
-
                             <div class="previous-result-title">
                                 Round Result
                             </div>
-
                             <div class="previous-result-value">
                                 1.53x
                             </div>
-
                         </div>
                         <div id="topBetLayout" class="history-panel">
                             Top Bet History
@@ -156,32 +150,15 @@
                         <span class="bets-list-header-item win">Win USD</span>
                     </div>
 
+                    <div id="bets-list-container">
 
+                        <div id="bets-list">
 
+                            <!-- JavaScript এখানে Live Bet Item তৈরি করবে -->
 
+                        </div>
 
-
-
-
-
-<div id="bets-list-container">
-
-
-
-</div>
-
-
-
-
-
-
-
-
-
-
-
-
-
+                    </div>
                 </div>
 
 
@@ -800,12 +777,21 @@
     ============================== -->
     <script src="js/multiplier.js"></script>
     <script src="js/historyManager.js"></script>
-    <script src="js/roundmanager.js"></script>
+
     <script src="js/balanceManager.js"></script>
+
+    <!-- Live Bet listener প্রথমে যুক্ত হবে -->
+    <script src="js/live-previous-history/live-bet.js"></script>
+
+    <!-- এরপর Round শুরু হবে -->
+    <script src="js/roundmanager.js"></script>
+
     <script src="js/popup/no-balance-popup.js"></script>
     <script src="js/popup/cashout-popup.js"></script>
+
     <script src="js/bet-1.js"></script>
     <script src="js/bet-2.js"></script>
+
     <script src="js/previouse-tab.js"></script>
     <script src="js/main.js"></script>
 

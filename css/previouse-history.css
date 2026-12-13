@@ -10,17 +10,21 @@
 
 #history-tabs {
     height: 32px;
+    min-height: 32px;
     width: 100%;
     max-width: 400px;
     margin: 0 auto;
 
     background: #141516;
     border-radius: 64px;
-    border: 4px solid #141516;
+    border: none;
+    padding: 4px;
 
     display: flex;
     flex-direction: row;
     align-items: stretch;
+
+    box-sizing: border-box;
 }
 
 
@@ -405,12 +409,10 @@
 } */
 
 #live-progress-fill {
-    width: 70%;
+    width: 0%;
     height: 100%;
-
     background: #427F00;
     border-radius: 20px;
-
     transition: width .25s ease;
 }
 .previous-result-title {
@@ -565,7 +567,11 @@
 /* CASHOUT BACKGROUND */
 
 .bet-list-item.cashout {
-    background:#101112;
+    background: linear-gradient(
+        90deg,
+        rgba(66, 127, 0, .3) 0%,
+        rgba(66, 127, 0, .3) 100%
+    );
 }
 
 /* ==============================
@@ -647,7 +653,7 @@
     font-size: 12px;
     font-weight: 500;
 
-    -webkit-text-stroke: 0.2px;
+    -webkit-text-stroke: 0.18px;
     transform: scaleY(.99);
 }
 
@@ -662,7 +668,7 @@
     font-size: 12px;
     font-weight: 500;
 
-    -webkit-text-stroke: 0.2px;
+    -webkit-text-stroke: 0.18px;
     transform: scaleY(.99);
 }
 
@@ -677,7 +683,7 @@
     font-size: 12px;
     font-weight: 500;
 
-    -webkit-text-stroke: 0.2px;
+    -webkit-text-stroke: 0.18px;
     transform: scaleY(.99);
 }
 

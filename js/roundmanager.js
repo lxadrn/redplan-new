@@ -6,10 +6,10 @@
     // ===============================
 
     const crashPoints = [
-        5.00,
-        10.00,
-        1.50,
-       1.00,
+        1.00,
+        2.00,
+        3.50,
+       2.00,
         2.62,
         2.,
         10.75,
@@ -19,6 +19,7 @@
     let roundIndex = 0;
     let roundRunning = false;
     let roundTimer = null;
+    
 
     // ===============================
     // ROUND TIMING
@@ -39,10 +40,12 @@
 
     function notifyWaitingStart() {
 
-        console.log("WAITING START CALLBACK");
-
         window.dispatchEvent(
-            new CustomEvent("roundWaitingStart")
+            new CustomEvent("roundWaitingStart", {
+                detail: {
+                    duration: PREPARATION_TIME
+                }
+            })
         );
     }
 
