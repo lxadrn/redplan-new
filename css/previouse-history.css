@@ -97,7 +97,7 @@
     flex-grow: 1;
     min-height: 0;
     margin-top: 4px;
-    margin-bottom: 8px;
+    margin-bottom: 5px;
 }
 
 
@@ -221,7 +221,7 @@
     width: calc(100% - 8px);
     height: 30px;
     flex-shrink: 0;
-
+    padding-right: 2px;
     margin: 0 4px;
 
     display: flex;
@@ -308,7 +308,7 @@
     flex: 0 0 13px;
     min-height: 0;
 
-    margin: 0px 5px 5px 5px;
+    margin: 0px 5px 5px 4px;
 
     display: flex;
     flex-direction: row;
@@ -326,7 +326,7 @@
     border-radius: 20px;
     box-sizing: border-box;
     overflow: hidden;
-    margin: 0 4px;
+    margin: 0px 4px 0px 3px;
 }
 
 
@@ -365,9 +365,10 @@
 
 #bets-label {
     margin-left: 4px;
-
+    -webkit-text-stroke: 0.18px;
     color: #828383;
     font-size: 12px;
+        font-family: 'Inter', sans-serif;
     font-weight: 400;
 }
 
@@ -376,7 +377,7 @@
 
 #live-progress-total-win {
     color: #828383;
-
+    -webkit-text-stroke: 0.18px;
     font-family: 'Inter', sans-serif;
     font-size: 12px;
     font-weight: 400;
@@ -447,3 +448,232 @@
     flex-direction: column;
     gap: 2px;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+.bets-list-header {
+    display: flex;
+    padding: 7px 4px;
+    margin-top: 2px;
+
+    justify-content: center;
+    align-items: center;
+
+    color: #7b7b7b;
+    font-family: 'Inter', sans-serif;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: -.15px;
+
+    box-sizing: border-box;
+}
+
+.bets-list-header-item {
+    height: 12px;
+    width: 100%;
+    min-width: 72px;
+
+    margin-left: 4px;
+    padding: 0 4px;
+    -webkit-text-stroke: 0.2px;
+
+    text-align: right;
+    white-space: nowrap;
+
+    box-sizing: border-box;
+}
+
+.bets-list-header-item.player {
+    min-width: 92px;
+    margin-left: 0;
+    text-align: left;
+}
+
+.bets-list-header-item.bet,
+.bets-list-header-item.x,
+.bets-list-header-item.win {
+    text-align: right;
+}
+
+
+/* ==============================
+   HISTORY CONTENT
+============================== */
+
+#history-content {
+    display: flex;
+    flex-direction: column;
+
+    flex-grow: 1;
+    min-height: 0;
+
+    margin-top: 4px;
+    margin-bottom: 5px;
+}
+
+/* ==============================
+   BETS LIST CONTAINER
+============================== */
+
+#bets-list-container {
+    width: 100%;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    border-radius: 16px;
+}
+
+
+
+
+
+/* ==============================
+   BET LIST ITEM
+============================== */
+
+.bet-list-item {
+    display: flex;
+    align-items: center;
+
+    height: 32px;
+    width: 100%;
+
+    padding: 4px;
+    margin-top: 4px;
+
+    border-radius: 32px;
+    background: #101112;
+
+    box-sizing: border-box;
+}
+
+/* CASHOUT BACKGROUND */
+
+.bet-list-item.cashout {
+    background:#101112;
+}
+
+/* ==============================
+   COLUMNS
+============================== */
+
+.bet-list-item-column {
+    width: 100%;
+
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    color: #bbbfc5;
+    font-weight: 500;
+
+    text-align: right;
+
+    margin-left: 4px;
+    padding: 0 4px;
+
+    white-space: nowrap;
+    box-sizing: border-box;
+}
+
+/* PLAYER COLUMN */
+
+.bet-list-item-column.player {
+    display: flex;
+    align-items: center;
+
+    min-width: 92px;
+    margin-left: 0;
+    padding: 0;
+}
+
+/* AVATAR */
+
+.bet-list-item-column.player .avatar {
+    width: 24px;
+    height: 24px;
+
+    margin-right: 4px;
+
+    border-radius: 50%;
+    object-fit: cover;
+
+    flex-shrink: 0;
+}
+
+/* USERNAME */
+
+.bet-list-item-column.player .username {
+    padding: 0 4px;
+    width: 100%;
+
+    text-align: left;
+
+    -webkit-text-stroke: .2px;
+    font-weight: 500;
+
+    text-overflow: ellipsis;
+    overflow: hidden;
+
+    font-family: 'Inter', sans-serif;
+    letter-spacing: -.20px;
+}
+
+/* ==============================
+   BET COLUMN
+============================== */
+
+.bet-list-item-column.bet {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+
+    min-width: 72px;
+
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+
+    -webkit-text-stroke: 0.2px;
+    transform: scaleY(.99);
+}
+
+/* ==============================
+   X COLUMN
+============================== */
+
+.bet-list-item-column.x {
+    min-width: 72px;
+
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+
+    -webkit-text-stroke: 0.2px;
+    transform: scaleY(.99);
+}
+
+/* ==============================
+   WIN COLUMN
+============================== */
+
+.bet-list-item-column.win {
+    min-width: 72px;
+
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+
+    -webkit-text-stroke: 0.2px;
+    transform: scaleY(.99);
+}
+
