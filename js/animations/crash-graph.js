@@ -112,7 +112,7 @@
         height = rect.height;
 
         SCREEN_SCALE =
-            window.innerWidth <= 640 ? 0.67 :
+            window.innerWidth <= 640 ? 0.72 :
             window.innerWidth <= 992 ? 0.88 :
             1;
 
