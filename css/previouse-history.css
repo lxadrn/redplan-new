@@ -1,3 +1,4 @@
+
 /* ==============================
    PREVIOUS HISTORY
 ============================== */
@@ -15,7 +16,7 @@
 
     background: #141516;
     border-radius: 64px;
-    border: solid 4px #141516;
+    border: 4px solid #141516;
 
     display: flex;
     flex-direction: row;
@@ -26,6 +27,7 @@
 /* ==============================
    HISTORY TAB
 ============================== */
+
 .history-tab {
     flex-grow: 1;
     width: 100%;
@@ -54,6 +56,7 @@
     cursor: pointer;
     user-select: none;
 }
+
 
 /* ==============================
    UNSELECTED TAB HOVER
@@ -86,12 +89,6 @@
 }
 
 
-
-
-
-
-
-
 /* ==============================
    HISTORY CONTENT
 ============================== */
@@ -104,41 +101,44 @@
 }
 
 
-
 /* ==============================
    HISTORY LOGO
 ============================== */
 
 #history-logo {
-    margin-top: 4px;
     width: calc(100% - 8px);
     height: 15px;
     margin: 0 4px;
+
     display: flex;
     flex-direction: row;
     align-items: center;
-    background-color: #1b1c1d;
     justify-content: space-between;
+
+    background-color: #1b1c1d;
 }
 
 
 /* ==============================
-   LEFT & RIGHT
+   HISTORY LOGO LEFT
 ============================== */
 
-#history-logo-left{
+#history-logo-left {
     display: flex;
     flex-direction: row;
     align-items: center;
+
     margin-left: 12px;
 }
+
 #history-logo-left img {
     width: 11px;
     height: 11px;
 }
-#history-logo-left span{
-    font-size: 10px;
+
+#history-logo-left span {
     margin-left: 6px;
+
     color: #a3a3a3;
     font-size: 10px;
     font-weight: 500;
@@ -146,22 +146,228 @@
     font-family: 'Inter', sans-serif;
 }
 
+
+/* ==============================
+   HISTORY LOGO RIGHT
+============================== */
+
 #history-logo-right {
     display: flex;
     flex-direction: row;
     align-items: center;
+
     margin-right: 6px;
 }
-#history-logo-right img{
+
+#history-logo-right img {
     height: 9.5px;
 }
 
-
-#history-logo-right span{
+#history-logo-right span {
     color: #525252;
     font-size: 10px;
     font-weight: 500;
     text-decoration: none;
+
     margin-right: 2px;
+
     font-family: 'Inter', sans-serif;
+}
+
+
+/* ==============================
+   HISTORY TOP CONTAINER
+============================== */
+
+#history-top-container {
+    width: 100%;
+}
+
+
+/* ==============================
+   HISTORY PANELS
+============================== */
+
+.history-panel {
+    display: none;
+
+    width: 100%;
+    height: 68px;
+
+    background: #141516;
+    padding: 4px;
+    border-radius: 15px;
+
+    box-sizing: border-box;
+    flex-shrink: 0;
+
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.history-panel.active {
+    display: flex;
+}
+
+
+/* ==============================
+   LIVE BET PROGRESS
+============================== */
+
+
+/* TOP SECTION */
+
+#live-progress-top {
+    width: calc(100% - 8px);
+    height: 30px;
+    flex-shrink: 0;
+
+    margin: 0 4px;
+
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+}
+
+
+/* PROFILE IMAGES */
+
+#live-progress-profiles {
+    height: 24px;
+
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+
+    position: relative;
+}
+
+#live-progress-profiles img {
+    width: 24px;
+    height: 24px;
+
+    border-radius: 50%;
+    border: 0.6px solid #28A909;
+
+    object-fit: cover;
+    position: relative;
+}
+
+#live-progress-profiles img:nth-child(1) {
+    z-index: 3;
+}
+
+#live-progress-profiles img:nth-child(2) {
+    z-index: 2;
+    margin-left: -7px;
+}
+
+#live-progress-profiles img:nth-child(3) {
+    z-index: 1;
+    margin-left: -7px;
+}
+
+
+/* TOTAL CASH OUT */
+
+#live-progress-cashout {
+    color: #CFCFCF;
+
+    font-family: 'Inter', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+
+    letter-spacing: 0.02em;
+}
+
+
+/* BOTTOM SECTION */
+
+#live-progress-bottom {
+    width: calc(100% - 10px);
+    flex: 1;
+    min-height: 0;
+
+    margin: 0 5px;
+
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+}
+
+
+/* BET COUNT */
+
+#live-progress-bets {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+
+    white-space: nowrap;
+
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    font-weight: 300;
+    letter-spacing: 0.02em;
+
+    color: #7b7b7b;
+}
+
+#downBet,
+#divide,
+#totalBet {
+    color: #D7D7D7;
+    transform: scaleY(.95);
+}
+
+#bets-label {
+    margin-left: 4px;
+
+    color: #828383;
+    font-size: 12px;
+    font-weight: 400;
+}
+
+
+/* TOTAL WIN */
+
+#live-progress-total-win {
+    color: #828383;
+
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    font-weight: 400;
+
+    white-space: nowrap;
+}
+
+
+/* PROGRESS BAR */
+
+#live-progress-bar {
+    width: calc(100% - 10px);
+    height: 7px;
+    flex-shrink: 0;
+
+    padding: 2px;
+
+    background: #1b1c1d;
+    border-radius: 20px;
+
+    box-sizing: border-box;
+    overflow: hidden;
+
+    margin: 0px 4px 0px 4px;
+}
+
+#live-progress-fill {
+    width: 70%;
+    height: 100%;
+
+    background: #28A909;
+    border-radius: 20px;
+
+    transition: width .25s ease;
 }

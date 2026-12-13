@@ -1,14 +1,41 @@
+document.addEventListener("DOMContentLoaded", () => {
 
-document.querySelectorAll(".history-tab").forEach(tab => {
+    const tabs = document.querySelectorAll(".history-tab");
 
-    tab.addEventListener("click", () => {
+    const panels = {
+        "all-bets": "liveBetProgressLayout",
+        "previous": "previouseBetLayout",
+        "top": "topBetLayout"
+    };
 
-        document.querySelectorAll(".history-tab").forEach(item => {
-            item.classList.remove("active");
+    tabs.forEach(tab => {
+
+        tab.addEventListener("click", () => {
+
+            const selectedTab = tab.dataset.tab;
+
+            // Update active tab
+            tabs.forEach(item => {
+                item.classList.remove("active");
+            });
+
+            tab.classList.add("active");
+
+            // Hide all panels
+            Object.values(panels).forEach(id => {
+                document.getElementById(id).classList.remove("active");
+            });
+
+            // Show selected panel
+            const panelId = panels[selectedTab];
+
+            if (panelId) {
+                document.getElementById(panelId).classList.add("active");
+            }
+
         });
-
-        tab.classList.add("active");
 
     });
 
 });
+document.getElementById("live-progress-fill").style.width = "75%";
