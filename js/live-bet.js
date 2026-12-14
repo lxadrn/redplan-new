@@ -13,7 +13,7 @@
     const AVATAR_PATH = "assets/profile/av";
     const TOTAL_AVATARS = 9;
 
-let fastProfileChange = false;
+
 let profileRotationRunning = false;
 
 let profileRotationTimer = null;
@@ -36,6 +36,11 @@ let profileRes3 = 3;
     // =========================================
     // LIVE BET PROGRESS DOM
     // =========================================
+    // =========================================
+// ANDROID STYLE ROW CACHE
+// =========================================
+
+const liveBetRows = new Map();
 
     const downBetElement = document.getElementById("downBet");
     const totalBetElement = document.getElementById("totalBet");
@@ -55,12 +60,12 @@ let profileRes3 = 3;
     // =========================================
     // PLAYER DATA
     // =========================================
-
+let fastProfileChange = false;
     let allPlayerList = [];
     let roundBets = [];
     let visibleBets = [];
     let pendingLiveBets = [];
-
+let pendingCashoutPlayers = [];
     let highBetPlayers = new Set();
     let highBetRoundsRemaining = new Map();
 
@@ -84,7 +89,7 @@ let countAnimationFrame = null;
 
 let countAnimationStartTime = 0;
 let countAnimationDuration = 6500;
-
+let profileImages = [];
 let targetBetCount = 0;
     // =========================================
     // HELPERS
@@ -96,14 +101,25 @@ let targetBetCount = 0;
 // =========================================
 
 function updateProgressProfiles() {
-
     if (!profilesElement) return;
 
-    profilesElement.innerHTML = `
-        <img src="${AVATAR_PATH}${profileRes1}.png" alt="">
-        <img src="${AVATAR_PATH}${profileRes2}.png" alt="">
-        <img src="${AVATAR_PATH}${profileRes3}.png" alt="">
-    `;
+    if (profileImages.length !== 3 ||
+        !profilesElement.contains(profileImages[0])) {
+
+        profilesElement.innerHTML = `
+            <img alt="">
+            <img alt="">
+            <img alt="">
+        `;
+
+        profileImages = Array.from(
+            profilesElement.querySelectorAll("img")
+        );
+    }
+
+    profileImages[0].src = `${AVATAR_PATH}${profileRes1}.png`;
+    profileImages[1].src = `${AVATAR_PATH}${profileRes2}.png`;
+    profileImages[2].src = `${AVATAR_PATH}${profileRes3}.png`;
 
     profilesElement.style.display = "flex";
     profilesElement.style.visibility = "visible";
@@ -133,68 +149,89 @@ function stopProfileRotation() {
     }
 }
 
+const avatarCache = [];
+
+function preloadAvatars() {
+
+    for (let i = 1; i <= TOTAL_AVATARS; i++) {
+
+        const img = new Image();
+
+        img.src = `${AVATAR_PATH}${i}.png`;
+
+        avatarCache[i] = img;
+    }
+}
+
+preloadAvatars();
+
+
 function profileChangeRunnable() {
 
-    if (!profileRotationRunning || !profilesElement) {
+    if (
+        !profileRotationRunning ||
+        !profilesElement ||
+        profileImages.length !== 3
+    ) {
         return;
     }
 
-    // ৩টির মধ্যে একটি নির্বাচন
     const selected = randomInt(0, 2);
 
-    // নতুন Avatar নির্বাচন
-    let newAvatar;
-    let attempts = 0;
+    const currentAvatars = [
+        profileRes1,
+        profileRes2,
+        profileRes3
+    ];
 
-    do {
-        newAvatar = randomInt(1, TOTAL_AVATARS);
-        attempts++;
+    const availableAvatars = [];
 
-    } while (
-        attempts < 30 &&
-        (
-            newAvatar === profileRes1 ||
-            newAvatar === profileRes2 ||
-            newAvatar === profileRes3
-        )
-    );
+    for (let i = 1; i <= TOTAL_AVATARS; i++) {
 
-    // Android-এর মতো একই slot পরিবর্তন
-    if (selected === 0) {
+        if (currentAvatars.includes(i)) continue;
 
-        profileRes1 = newAvatar;
+        const cached = avatarCache[i];
 
-    } else if (selected === 1) {
-
-        profileRes2 = newAvatar;
-
-    } else {
-
-        profileRes3 = newAvatar;
+        if (cached && cached.complete && cached.naturalWidth > 0) {
+            availableAvatars.push(i);
+        }
     }
 
-    updateProgressProfiles();
+    if (availableAvatars.length > 0) {
 
-    // Android-এর মতো Random delay
-    let delay;
+        const newAvatar = availableAvatars[
+            randomInt(0, availableAvatars.length - 1)
+        ];
 
-    if (fastProfileChange) {
+        const target = profileImages[selected];
+        const cachedImage = avatarCache[newAvatar];
 
-        delay = 300 + randomInt(0, 599);
+        if (target && target.src !== cachedImage.src) {
 
-    } else {
+            target.src = cachedImage.src;
 
-        delay = 600 + randomInt(0, 1999);
+            if (selected === 0) {
+                profileRes1 = newAvatar;
+            } else if (selected === 1) {
+                profileRes2 = newAvatar;
+            } else {
+                profileRes3 = newAvatar;
+            }
+        }
     }
+
+    const delay = fastProfileChange
+        ? 800 + randomInt(0, 799)
+        : 1500 + randomInt(0, 1499);
 
     profileRotationTimer = setTimeout(() => {
 
         profileRotationTimer = null;
-
         profileChangeRunnable();
 
     }, delay);
 }
+
 // UPDATE LIVE BET PROGRESS
 // =========================================
 
@@ -245,7 +282,7 @@ function updateLiveProgress() {
     }
 
     // Update 3 progress profiles
-    updateProgressProfiles();
+    
 }
 
 // =========================================
@@ -402,9 +439,13 @@ function resetLiveProgress() {
         progressFill.style.transition = "width .25s ease";
     }
 
-    if (profilesElement) {
-        profilesElement.innerHTML = "";
-    }
+if (profilesElement) {
+    profilesElement.style.display = "none";
+    profilesElement.style.visibility = "hidden";
+    profilesElement.style.opacity = "0";
+}
+
+profileImages = [];
 }
 
 
@@ -422,8 +463,6 @@ function registerLiveCashout(player) {
 
     totalCashOutAmount += Number(player.winAmount);
 
-
-    updateLiveProgress();
 }
 
     function randomInt(min, max) {
@@ -853,19 +892,17 @@ function registerLiveCashout(player) {
 
         // Android displays only top 65
 
-        roundBets = [...placedBets];
+  roundBets = [...placedBets];
 
-        pendingLiveBets = placedBets.slice(
-            0,
-            VISIBLE_TOP_PLAYERS
-        );
+pendingLiveBets = placedBets.slice(
+    0,
+    VISIBLE_TOP_PLAYERS
+);
 
-        console.log("LIVE BET ROUND:", {
-            round: roundNumber,
-            participation: betPercent + "%",
-            totalParticipants: placedBets.length,
-            visiblePlayers: pendingLiveBets.length
-        });
+// Auto Cashout Queue
+pendingCashoutPlayers = roundBets.filter(
+    player => !player.localPlayer && !player.cashedOut
+);
     }
 
     // =========================================
@@ -882,9 +919,8 @@ function registerLiveCashout(player) {
         return {
             id: `local-${slot}`,
 
-            userId: "You",
-
-            avatar: slot,
+            userId: "Guest",
+            avatar: 1,
 
             betAmount: Number(amount),
 
@@ -906,24 +942,52 @@ function registerLiveCashout(player) {
         };
     }
 
+
 function addLocalPlayer(slot, amount) {
 
-    if (localPlayers[slot]) {
+    const betAmount = Number(amount);
+
+    if (
+        ![1, 2].includes(slot) ||
+        !Number.isFinite(betAmount) ||
+        betAmount <= 0
+    ) {
         return;
     }
 
-    const player = createLocalPlayer(slot, amount);
+    if (localPlayers[slot]) {
+        console.warn("LOCAL PLAYER ALREADY EXISTS:", slot);
+        return;
+    }
+
+    const player = createLocalPlayer(slot, betAmount);
 
     localPlayers[slot] = player;
 
-    visibleBets.push(player);
+    // Add local player
+    if (!visibleBets.some(item => item.id === player.id)) {
+        visibleBets.push(player);
+    }
 
+    // Sort all visible bets: highest amount first
+    visibleBets.sort((a, b) =>
+        b.betAmount - a.betAmount
+    );
+
+    // Rebuild DOM in sorted order
     renderLiveBets();
-// Bet Place হলে Profile পরিবর্তন
 
-    // Update total bet count
     updateLiveProgress();
+
+    console.log("LOCAL BET SORTED:", {
+        slot,
+        amount: betAmount,
+        position: visibleBets.findIndex(
+            item => item.id === player.id
+        ) + 1
+    });
 }
+
 function removeLocalPlayer(slot) {
 
     const player = localPlayers[slot];
@@ -934,11 +998,10 @@ function removeLocalPlayer(slot) {
         item !== player
     );
 
+    removeLiveBetRow(player);
+
     localPlayers[slot] = null;
 
-    renderLiveBets();
-
-    // Update total bet count
     updateLiveProgress();
 }
 
@@ -975,89 +1038,188 @@ function removeLocalPlayer(slot) {
         }
     }
 
-    function revealNextLiveBet() {
+function revealNextLiveBet() {
 
-        if (revealIndex >= pendingLiveBets.length) {
+    if (revealIndex >= pendingLiveBets.length) {
 
-            stopReveal();
+        stopReveal();
 
-            return;
-        }
+        return;
+    }
 
-const player = pendingLiveBets[revealIndex];
+    const player = pendingLiveBets[revealIndex];
 
 visibleBets.push(player);
 
-// Bet Reveal হলে Profile পরিবর্তন
-updateProgressProfiles(player.avatar);
-
-revealIndex++;
-
+// সব player-কে amount অনুযায়ী সাজিয়ে render
 renderLiveBets();
 
-        revealTimer = setTimeout(
-            revealNextLiveBet,
-            REVEAL_INTERVAL
-        );
-    }
+    revealIndex++;
+
+    revealTimer = setTimeout(
+        revealNextLiveBet,
+        REVEAL_INTERVAL
+    );
+}
 
     // =========================================
     // RENDER LIVE BET
     // KEEP EXISTING HTML DESIGN
     // =========================================
 
-    function renderLiveBets() {
+// =========================================
+// ANDROID STYLE LIVE BET RENDER
+// NO FULL DOM REBUILD
+// =========================================
 
-        betsContainer.innerHTML = visibleBets.map(player => {
+function createLiveBetRow(player) {
 
-            const hasCashedOut = player.cashedOut;
+    const row = document.createElement("div");
 
-            const rowClass = hasCashedOut
-                ? "bet-list-item cashout"
-                : "bet-list-item";
+    row.className = "bet-list-item";
+    row.dataset.liveBetId = player.id;
 
-            const xHTML = hasCashedOut
-                ? `
-                    <span style="color:${getMultiplierColor(player.cashoutMultiplier)};">
-                        ${player.cashoutMultiplier.toFixed(2)}x
-                    </span>
-                `
-                : "";
+    row.innerHTML = `
+        <div class="bet-list-item-column player">
+            <img
+                class="avatar"
+                src="${AVATAR_PATH}${player.avatar}.png"
+                alt=""
+            >
+            <div class="username">
+                ${escapeHTML(player.userId)}
+            </div>
+        </div>
 
-            const winHTML = hasCashedOut
-                ? money(player.winAmount)
-                : "";
+        <div class="bet-list-item-column bet">
+            ${money(player.betAmount)}
+        </div>
 
-            return `
-                <div class="${rowClass}" data-live-bet-id="${escapeHTML(player.id)}">
+        <div class="bet-list-item-column x"></div>
 
-                    <div class="bet-list-item-column player">
-                        <img
-                            class="avatar"
-                            src="${AVATAR_PATH}${player.avatar}.png"
-                            alt=""
-                        >
-                        <div class="username">
-                            ${escapeHTML(player.userId)}
-                        </div>
-                    </div>
+        <div class="bet-list-item-column win"></div>
+    `;
 
-                    <div class="bet-list-item-column bet">
-                        ${money(player.betAmount)}
-                    </div>
+    liveBetRows.set(player.id, row);
 
-                    <div class="bet-list-item-column x">
-                        ${xHTML}
-                    </div>
+    updateLiveBetRow(player);
 
-                    <div class="bet-list-item-column win">
-                        ${winHTML}
-                    </div>
+    return row;
+}
 
-                </div>
-            `;
-        }).join("");
+
+// =========================================
+// UPDATE ONLY ONE ROW
+// =========================================
+
+function updateLiveBetRow(player) {
+
+    const row = liveBetRows.get(player.id);
+
+    if (!row) return;
+
+    const xElement = row.querySelector(".x");
+    const winElement = row.querySelector(".win");
+
+    if (!xElement || !winElement) return;
+
+    if (player.cashedOut) {
+
+        row.classList.add("cashout");
+        row.classList.remove("lost");
+
+        xElement.innerHTML = `
+            <span style="color:${getMultiplierColor(
+                player.cashoutMultiplier
+            )};">
+                ${player.cashoutMultiplier.toFixed(2)}x
+            </span>
+        `;
+
+        winElement.textContent = money(player.winAmount);
+
+    } else {
+
+        // Lost বা Active — দুটো অবস্থাতেই ফাঁকা
+        row.classList.remove("cashout", "lost");
+
+        xElement.textContent = "";
+        winElement.textContent = "";
     }
+}
+
+
+// =========================================
+// APPEND ONE PLAYER
+// =========================================
+
+function appendLiveBetRow(player) {
+
+    if (liveBetRows.has(player.id)) return;
+
+    const row = createLiveBetRow(player);
+
+    betsContainer.appendChild(row);
+}
+
+
+// =========================================
+// REMOVE ONE PLAYER
+// =========================================
+
+function removeLiveBetRow(player) {
+
+    const row = liveBetRows.get(player.id);
+
+    if (!row) return;
+
+    row.remove();
+
+    liveBetRows.delete(player.id);
+}
+
+
+// =========================================
+// RECONCILE VISIBLE ROWS
+// NO INNERHTML REBUILD
+// =========================================
+
+function renderLiveBets() {
+
+    // Highest bet first
+    visibleBets.sort((a, b) =>
+        Number(b.betAmount) - Number(a.betAmount)
+    );
+
+    const visibleIds = new Set();
+
+    visibleBets.forEach(player => {
+
+        visibleIds.add(player.id);
+
+        let row = liveBetRows.get(player.id);
+
+        if (!row) {
+            row = createLiveBetRow(player);
+        } else {
+            updateLiveBetRow(player);
+        }
+
+        // গুরুত্বপূর্ণ:
+        // Existing row-ও নতুন serial অনুযায়ী reposition হবে
+        betsContainer.appendChild(row);
+    });
+
+    // Remove rows no longer visible
+    for (const [id, row] of liveBetRows) {
+
+        if (!visibleIds.has(id)) {
+
+            row.remove();
+            liveBetRows.delete(id);
+        }
+    }
+}
 
     // =========================================
     // DEMO PLAYER CASHOUT
@@ -1066,7 +1228,7 @@ renderLiveBets();
 function cashoutDemoPlayer(player, multiplier) {
 
     if (player.localPlayer || player.cashedOut) {
-        return;
+        return false;
     }
 
     player.cashedOut = true;
@@ -1079,32 +1241,55 @@ function cashoutDemoPlayer(player, multiplier) {
 
     registerLiveCashout(player);
 
-    renderLiveBets();
+    // Android notifyItemChanged()
+    updateLiveBetRow(player);
+
+    return true;
 }
 
-    function updateDemoCashouts(multiplier) {
+function updateDemoCashouts(multiplier) {
 
-        currentMultiplier = Number(multiplier);
+    currentMultiplier = Number(multiplier);
 
-        if (!Number.isFinite(currentMultiplier)) {
-            return;
+    if (!Number.isFinite(currentMultiplier)) {
+        return;
+    }
+
+    let cashoutChanged = false;
+
+    // শুধু যাদের Auto Cashout বাকি আছে
+    for (let i = pendingCashoutPlayers.length - 1; i >= 0; i--) {
+
+        const player = pendingCashoutPlayers[i];
+
+        // ইতোমধ্যে Cashout হলে সরিয়ে দাও
+        if (player.cashedOut || player.localPlayer) {
+
+            pendingCashoutPlayers.splice(i, 1);
+            continue;
         }
 
-        roundBets.forEach(player => {
+        // Auto Cashout হয়েছে
+        if (currentMultiplier >= player.autoCashoutAt) {
 
-            if (player.cashedOut || player.localPlayer) {
-                return;
+            const changed = cashoutDemoPlayer(
+                player,
+                player.autoCashoutAt
+            );
+
+            pendingCashoutPlayers.splice(i, 1);
+
+            if (changed) {
+                cashoutChanged = true;
             }
-
-            if (currentMultiplier >= player.autoCashoutAt) {
-
-                cashoutDemoPlayer(
-                    player,
-                    player.autoCashoutAt
-                );
-            }
-        });
+        }
     }
+
+    // একবারই Progress Update
+    if (cashoutChanged) {
+        updateLiveProgress();
+    }
+}
 
     // =========================================
     // LOCAL CASHOUT UPDATE
@@ -1126,98 +1311,32 @@ function cashoutDemoPlayer(player, multiplier) {
 
     player.winAmount = round2(payout);
 
-    registerLiveCashout(player);
+registerLiveCashout(player);
 
-    renderLiveBets();
+updateLiveBetRow(player);
+
+updateLiveProgress();
 }
 
-    function localBetLost(slot) {
+function localBetLost(slot) {
 
-        const player = localPlayers[slot];
+    const player = localPlayers[slot];
 
-        if (!player) return;
+    if (!player) return;
 
-        player.lost = true;
+    player.lost = true;
+    player.cashedOut = false;
 
-        player.cashedOut = false;
-
-        renderLiveBets();
-    }
+    updateLiveBetRow(player);
+    updateLiveProgress();
+}
 
     // =========================================
     // CONNECT BALANCE MANAGER
     // Local Bet-এর balance logic পরিবর্তন হবে না
     // =========================================
 
-    function connectBalanceManager() {
 
-        const manager = window.balanceManager;
-
-        if (!manager || manager.__liveBetConnected) {
-            return;
-        }
-
-        manager.__liveBetConnected = true;
-
-        // Original methods
-
-        const originalPlaceBet = manager.placeBet;
-        const originalCashoutBet = manager.cashoutBet;
-        const originalLoseBet = manager.loseBet;
-        const originalCancelBet = manager.cancelBet;
-
-        // PLACE BET
-
-        manager.placeBet = function (slot, amount) {
-
-            const result = originalPlaceBet.apply(this, arguments);
-
-            if (result && result.success) {
-                addLocalPlayer(slot, amount);
-            }
-
-            return result;
-        };
-
-        // CASHOUT
-
-        manager.cashoutBet = function (slot, payout) {
-
-            const result = originalCashoutBet.apply(this, arguments);
-
-            if (result && result.success) {
-                localCashout(slot, result.payout);
-            }
-
-            return result;
-        };
-
-        // LOSE BET
-
-        manager.loseBet = function (slot) {
-
-            const result = originalLoseBet.apply(this, arguments);
-
-            if (result && result.success) {
-                localBetLost(slot);
-            }
-
-            return result;
-        };
-
-        // CANCEL BET
-
-        manager.cancelBet = function (slot) {
-
-            const result = originalCancelBet.apply(this, arguments);
-
-            if (result && result.success) {
-                removeLocalPlayer(slot);
-            }
-
-            return result;
-        };
-    }
 
     // =========================================
     // NEW ROUND
@@ -1234,8 +1353,12 @@ function prepareNewRound() {
     roundRunning = false;
     currentMultiplier = 1;
 
-    visibleBets = [];
-    revealIndex = 0;
+visibleBets = [];
+revealIndex = 0;
+pendingCashoutPlayers = [];
+    // Android notifyDataSetChanged() equivalent
+liveBetRows.clear();
+betsContainer.replaceChildren();
 
     // Reset progress
     resetLiveProgress();
@@ -1258,6 +1381,11 @@ updateProgressProfiles();
 startProfileRotation();
 
 // Add local active bets
+// Reset previous local player references
+localPlayers[1] = null;
+localPlayers[2] = null;
+
+// Restore active local bets
 resetLocalPlayers();
 
 
@@ -1335,35 +1463,46 @@ window.addEventListener("roundCrashed", function () {
         }
     });
 
-    // Local players also lose visually
-    [1, 2].forEach(slot => {
-
-        if (window.balanceManager?.getActiveBet(slot)) {
-            localBetLost(slot);
-        }
-    });
-
+    // Update visible rows
     renderLiveBets();
 
     console.log("LIVE BET: ROUND CRASHED");
 });
-
     // =========================================
     // INITIALIZE
     // =========================================
 
-    connectBalanceManager();
+console.log("LIVE BET SYSTEM READY");
 
-    console.log("LIVE BET SYSTEM READY");
+window.liveBetManager = {
 
-    // Public methods for debugging
+    generateLiveBets,
+    renderLiveBets,
 
-    window.liveBetManager = {
-        generateLiveBets,
-        renderLiveBets,
-        getPlayers: () => allPlayerList,
-        getRoundBets: () => roundBets,
-        getVisibleBets: () => visibleBets
-    };
+    // Local Player API
+    addLocalPlayer,
+    localCashout,
+    localBetLost,
+    removeLocalPlayer,
+
+    getLocalPlayer: (slot) => localPlayers[slot],
+
+    getPlayers: () => allPlayerList,
+    getRoundBets: () => roundBets,
+    getVisibleBets: () => visibleBets
+};
 
 })();
+
+
+
+
+
+
+
+
+
+
+
+
+
