@@ -919,7 +919,7 @@ pendingCashoutPlayers = roundBets.filter(
         return {
             id: `local-${slot}`,
 
-            userId: "Guest",
+            userId: "4***8",
             avatar: 1,
 
             betAmount: Number(amount),
