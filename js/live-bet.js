@@ -1455,6 +1455,9 @@ window.addEventListener("roundCrashed", function () {
     // Crash হওয়ার পর নতুন Player Reveal বন্ধ
     stopReveal();
 
+    // বর্তমান ৩টি Profile Image স্থির থাকবে
+    stopProfileRotation();
+
     // Remaining demo players lose
     roundBets.forEach(player => {
 
