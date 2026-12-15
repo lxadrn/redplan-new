@@ -18,20 +18,16 @@
 </head>
 
 <body>
-
     <!-- GAME CONTAINER -->
     <div id="game-container">
-
         <!-- ==============================
              TOP HEADER
         ============================== -->
         <header id="top-header">
-
             <!-- LEFT: LOGO -->
             <div id="header-left">
                 <img src="assets/images/aviator-logo.svg" alt="Logo">
             </div>
-
             <!-- RIGHT: ELEMENTS -->
             <div id="header-right">
 
@@ -54,134 +50,139 @@
                 </div>
 
             </div>
-
         </header>
-
 
         <!-- ==============================
              MAIN LAYOUT
         ============================== -->
         <main id="main-layout">
-
             <!-- PREVIOUS HISTORY -->
-
-        <section id="previous-history">
-                <!-- HISTORY TABS -->
-                <div id="history-tabs">
-                    <div class="history-tab active" data-tab="all-bets">
-                        All Bets
-                    </div>
-                    <div class="history-tab" data-tab="previous">
-                        Previous
-                    </div>
-                    <div class="history-tab" data-tab="top">
-                        Top
-                    </div>
-                </div>
-
-            <!-- HISTORY CONTENT -->
-                <div id="history-content">
-                    <div id="history-top-container">
-
-                        <div id="liveBetProgressLayout" class="history-panel active">
-
-                            <!-- TOP SECTION -->
-                            <div id="live-progress-top">
-                                <!-- PROFILE IMAGES -->
-                                <div id="live-progress-profiles">
-                                    <img src="assets/profile/av4.png" alt="">
-                                    <img src="assets/profile/av9.png" alt="">
-                                    <img src="assets/profile/av1.png" alt="">
-
-                                </div>
-
-                                <!-- TOTAL CASH OUT -->
-                                <div id="live-progress-cashout">
-                                    23,537.24
-                                </div>
-
-                            </div>
-
-                            <!-- BOTTOM SECTION -->
-                            <div id="live-progress-bottom">
-
-                                <!-- BET COUNT -->
-                                <div id="live-progress-bets">
-
-                                    <span id="downBet">3802</span>
-                                    <span id="divide">/</span>
-                                    <span id="totalBet">4073</span>
-                                    <span id="bets-label">Bets</span>
-
-                                </div>
-
-                                <!-- TOTAL WIN -->
-                                <div id="live-progress-total-win">
-                                    Total win BDT
-                                </div>
-
-                            </div>
-
-                            <!-- PROGRESS BAR -->
-                            <div id="live-progress-bar">
-
-                                <div id="live-progress-fill"></div>
-
-                            </div>
-
+            <section id="previous-history">
+                    <!-- HISTORY TABS -->
+                    <div id="history-tabs">
+                        <div class="history-tab active" data-tab="all-bets">
+                            All Bets
                         </div>
-                        <div id="previouseBetLayout" class="history-panel">
-                            <div class="previous-result-title">
-                                Round Result
-                            </div>
-                            <div class="previous-result-value">
-                                1.53x
-                            </div>
+                        <div class="history-tab" data-tab="previous">
+                            Previous
                         </div>
-                        <div id="topBetLayout" class="history-panel">
-                            Top Bet History
+                        <div class="history-tab" data-tab="top">
+                            Top
                         </div>
                     </div>
 
-                    <div class="bets-list-header">
-                        <span class="bets-list-header-item player">Player</span>
-                        <span class="bets-list-header-item bet">Bet USD</span>
-                        <span class="bets-list-header-item x">X</span>
-                        <span class="bets-list-header-item win">Win USD</span>
-                    </div>
+                <!-- HISTORY CONTENT -->
+                    <div id="history-content">
+                        <div id="history-top-container">
+                            <div id="liveBetProgressLayout" class="history-panel active">
+                                <!-- TOP SECTION -->
+                                <div id="live-progress-top">
+                                    <!-- PROFILE IMAGES -->
+                                    <div id="live-progress-profiles">
+                                        <img src="assets/profile/av4.png" alt="">
+                                        <img src="assets/profile/av9.png" alt="">
+                                        <img src="assets/profile/av1.png" alt="">
 
-                    <div id="bets-list-container">
+                                    </div>
 
-                        <div id="bets-list">
+                                    <!-- TOTAL CASH OUT -->
+                                    <div id="live-progress-cashout">
+                                        23,537.24
+                                    </div>
 
-                            <!-- JavaScript এখানে Live Bet Item তৈরি করবে -->
+                                </div>
+                                <!-- BOTTOM SECTION -->
+                                <div id="live-progress-bottom">
+                                    <!-- BET COUNT -->
+                                    <div id="live-progress-bets">
+                                        <span id="downBet">3802</span>
+                                        <span id="divide">/</span>
+                                        <span id="totalBet">4073</span>
+                                        <span id="bets-label">Bets</span>
+                                    </div>
+                                    <!-- TOTAL WIN -->
+                                    <div id="live-progress-total-win">
+                                        Total win BDT
+                                    </div>
+
+                                </div>
+                                <!-- PROGRESS BAR -->
+                                <div id="live-progress-bar">
+
+                                    <div id="live-progress-fill"></div>
+
+                                </div>
+                            </div>
+                            <div id="previouseBetLayout" class="history-panel">
+                                <div class="previous-result-title">
+                                    Round Result
+                                </div>
+                                <div class="previous-result-value">
+                                    1.53x
+                                </div>
+                            </div>
+                            <div id="topBetLayout" class="history-panel">
+                                Top Bet History
+                            </div>
+                        </div>
+
+                <!-- HEADER PARENT -->
+                        <div id="bets-list-headers">
+                            <!-- ALL BETS HEADER -->
+                            <div class="bets-list-header active" data-header="all-bets">
+                                <span class="bets-list-header-item player">Player</span>
+                                <span class="bets-list-header-item bet">Bet USD</span>
+                                <span class="bets-list-header-item x">X</span>
+                                <span class="bets-list-header-item win">Win USD</span>
+                            </div>
+                            <!-- PREVIOUS HEADER -->
+                            <div class="bets-list-header" data-header="previous">
+                                <span class="bets-list-header-item player">Date & time</span>
+                                <span class="bets-list-header-item bet"></span>
+                                <span class="bets-list-header-item x">X</span>
+                                <span class="bets-list-header-item win"></span>
+                            </div>
 
                         </div>
 
+                        <div id="bets-list-container">
+
+                            <!-- ALL BETS -->
+                            <div id="bets-list" class="history-list active">
+                                <!-- JavaScript এখানে Live Bet Item তৈরি করবে -->
+                            </div>
+
+                            <!-- PREVIOUS -->
+                            <div id="previouse-top-list" class="history-list">
+                                <!-- JavaScript এখানে Previous Bet তৈরি করবে -->
+                                Previouse Layout
+                            </div>
+
+                            <!-- TOP -->
+                            <div id="previouse-bets-list" class="history-list">
+                                <!-- JavaScript এখানে Top Bet তৈরি করবে -->
+                                Top Layout
+                            </div>
+
+                        </div>
+                    </div>
+
+
+
+                    <!-- BOTTOM LOGO -->
+                <div id="history-logo">
+                    <!-- LEFT SIDE -->
+                    <div id="history-logo-left">
+                        <img src="assets/images/buttom-icon.svg" alt="Logo">
+                        <span>Provably Fair Game</span>
+                    </div>
+                    <!-- RIGHT SIDE -->
+                    <div id="history-logo-right">
+                        <span>Powered by</span>
+                        <img src="assets/images/sp-logo.svg" alt="Logo">
                     </div>
                 </div>
-
-
-
-
-
-
-
-                <!-- BOTTOM LOGO -->
-            <div id="history-logo">
-                <!-- LEFT SIDE -->
-                <div id="history-logo-left">
-                    <img src="assets/images/buttom-icon.svg" alt="Logo">
-                    <span>Provably Fair Game</span>
-                </div>
-                <!-- RIGHT SIDE -->
-                <div id="history-logo-right">
-                    <span>Powered by</span>
-                    <img src="assets/images/sp-logo.svg" alt="Logo">
-                </div>
-            </div>
-        </section>
-
+            </section>
             <!-- ==============================
                  PLANE LAYOUT
             ============================== -->

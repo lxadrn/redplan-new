@@ -365,6 +365,13 @@
 #totalBet {
     color: #D7D7D7;
     transform: scaleY(.95);
+    
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+
+    -webkit-text-stroke: 0.17px;
+    transform: scaleY(.99);
 }
 
 #bets-label {
@@ -508,6 +515,23 @@
 }
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 /* ==============================
    HISTORY CONTENT
 ============================== */
@@ -636,7 +660,7 @@
 
     font-family: 'Inter', sans-serif;
     letter-spacing: -.20px;
-}
+} 
 
 /* ==============================
    BET COLUMN
@@ -653,7 +677,7 @@
     font-size: 12px;
     font-weight: 500;
 
-    -webkit-text-stroke: 0.18px;
+    -webkit-text-stroke: 0.17px;
     transform: scaleY(.99);
 }
 
@@ -668,7 +692,7 @@
     font-size: 12px;
     font-weight: 500;
 
-    -webkit-text-stroke: 0.18px;
+    -webkit-text-stroke: 0.17px;
     transform: scaleY(.99);
 }
 
@@ -683,7 +707,62 @@
     font-size: 12px;
     font-weight: 500;
 
-    -webkit-text-stroke: 0.18px;
+    -webkit-text-stroke: 0.17px;
     transform: scaleY(.99);
 }
+
+/* =================================
+   HISTORY TAB LIST SWITCHING
+================================= */
+
+/* Default: All Bets visible */
+#bets-list-container .history-list {
+    display: none !important;
+}
+
+/* Only selected list visible */
+#bets-list-container .history-list.active {
+    display: block !important;
+}
+
+/* Default active panel */
+#history-top-container .history-panel {
+    display: none;
+}
+
+#history-top-container .history-panel.active {
+    display: flex;
+}
+
+/* Previous Header - Hidden for now */
+.bets-list-header[data-header="previous"] {
+    display: none !important;
+}
+/* =================================
+   HISTORY HEADER SWITCHING
+================================= */
+
+#bets-list-headers .bets-list-header {
+    display: none;
+}
+
+#bets-list-headers .bets-list-header.active {
+    display: flex;
+}
+
+/* Top tab select হলে header hidden */
+#bets-list-headers .bets-list-header[data-header="all-bets"],
+#bets-list-headers .bets-list-header[data-header="previous"] {
+    display: none;
+}
+
+#bets-list-headers .bets-list-header.active[data-header="all-bets"],
+#bets-list-headers .bets-list-header.active[data-header="previous"] {
+    display: flex;
+}
+
+#bets-list-headers .bets-list-header.active[data-header="top"] {
+    display: none;
+}
+
 

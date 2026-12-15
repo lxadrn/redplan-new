@@ -1002,5 +1002,11 @@ body {
     }
 
 
+    .history-tab:not(.active):hover,
+    #left-autobet-container .tab:not(.active):hover,
+    #right-autobet-container .tab:not(.active):hover {
+        color: #a3a3a3 !important;
+    }
 
 }
+

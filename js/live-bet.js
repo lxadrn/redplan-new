@@ -33,6 +33,11 @@ let profileRes3 = 3;
     // =========================================
 
     const betsContainer = document.getElementById("bets-list");
+    const previousBetsContainer = document.getElementById("previouse-top-list");
+    let previousRoundBets = [];
+    let previousCrashPoint = 0;
+    let previousRenderToken = 0;
+let previousLoadingBar = null;
     // =========================================
     // LIVE BET PROGRESS DOM
     // =========================================
@@ -913,6 +918,9 @@ pendingCashoutPlayers = roundBets.filter(
         1: null,
         2: null
     };
+    // Current round-এর Local Bet history
+// Live list থেকে player সরালেও এখানে থাকবে।
+const localRoundPlayers = new Map();
 
     function createLocalPlayer(slot, amount) {
 
@@ -963,6 +971,7 @@ function addLocalPlayer(slot, amount) {
     const player = createLocalPlayer(slot, betAmount);
 
     localPlayers[slot] = player;
+    localRoundPlayers.set(player.id, player);
 
     // Add local player
     if (!visibleBets.some(item => item.id === player.id)) {
@@ -1148,6 +1157,248 @@ function updateLiveBetRow(player) {
     }
 }
 
+// =========================================
+// PREVIOUS BET HISTORY
+// ANDROID PreviousBetAdapter MATCH
+// =========================================
+
+
+
+function renderPreviousBets() {
+
+    if (!previousBetsContainer) return;
+
+    const previousPanel = document.getElementById("previouseBetLayout");
+    const livePanel = document.getElementById("liveBetProgressLayout");
+    const liveBetsList = document.getElementById("bets-list");
+
+    const renderToken = ++previousRenderToken;
+
+    const total = previousRoundBets.length;
+    const BATCH_SIZE = 100;
+    let index = 0;
+
+    // Previous এবং Live layout hide
+    if (previousPanel) {
+        previousPanel.style.display = "none";
+    }
+
+    if (livePanel) {
+        livePanel.style.display = "none";
+    }
+
+    if (liveBetsList) {
+        liveBetsList.style.display = "none";
+    }
+
+    // Loading spinner তৈরি
+    if (!previousLoadingBar) {
+
+        previousLoadingBar = document.createElement("div");
+        previousLoadingBar.id = "previous-loading";
+
+        previousLoadingBar.style.cssText = `
+            width:100%;
+            padding:20px;
+            box-sizing:border-box;
+            display:none;
+            text-align:center;
+        `;
+
+        // শুধু Circular Spinner
+        previousLoadingBar.innerHTML = `
+            <div style="
+                width:30px;
+                height:30px;
+                border:3px solid #343638;
+                border-top-color:rgb(52,180,255);
+                border-radius:50%;
+                animation:previousSpin .7s linear infinite;
+                margin:0 auto;
+            "></div>
+        `;
+
+        previousBetsContainer.parentElement.insertBefore(
+            previousLoadingBar,
+            previousBetsContainer
+        );
+    }
+
+    // Spinner animation
+    if (!document.getElementById("previous-spinner-style")) {
+
+        const style = document.createElement("style");
+        style.id = "previous-spinner-style";
+
+        style.textContent = `
+            @keyframes previousSpin {
+                to {
+                    transform: rotate(360deg);
+                }
+            }
+        `;
+
+        document.head.appendChild(style);
+    }
+
+    previousLoadingBar.style.display = "block";
+
+    previousBetsContainer.style.visibility = "hidden";
+
+    previousBetsContainer.replaceChildren();
+
+    function createPreviousRow(bet) {
+
+        const row = document.createElement("div");
+
+        row.className = "bet-list-item previous-bet-item";
+        row.dataset.previousBetId = bet.id;
+
+        const multiplier = Number(bet.cashoutMultiplier || 0);
+        const cashedOut = bet.cashedOut === true;
+
+        row.innerHTML = `
+            <div class="bet-list-item-column player">
+                <img
+                    class="avatar"
+                    src="${AVATAR_PATH}${Number(bet.avatar) || 1}.png"
+                    alt=""
+                >
+
+                <div class="username">
+                    ${escapeHTML(bet.userId)}
+                </div>
+            </div>
+
+            <div class="bet-list-item-column bet">
+                ${money(bet.betAmount)}
+            </div>
+
+            <div class="bet-list-item-column x"></div>
+
+            <div class="bet-list-item-column win">
+                0.00
+            </div>
+        `;
+
+        const xElement = row.querySelector(".x");
+        const winElement = row.querySelector(".win");
+
+        if (cashedOut) {
+
+            row.classList.add("cashout");
+
+            xElement.innerHTML = `
+                <span style="color:${getMultiplierColor(multiplier)}">
+                    ${multiplier.toFixed(2)}x
+                </span>
+            `;
+
+            winElement.textContent = money(bet.winAmount);
+
+        } else {
+
+            row.classList.add("lost");
+            xElement.textContent = "";
+        }
+
+        return row;
+    }
+
+    function renderBatch() {
+
+        if (renderToken !== previousRenderToken) return;
+
+        const fragment = document.createDocumentFragment();
+
+        const end = Math.min(index + BATCH_SIZE, total);
+
+        for (; index < end; index++) {
+
+            fragment.appendChild(
+                createPreviousRow(previousRoundBets[index])
+            );
+        }
+
+        previousBetsContainer.appendChild(fragment);
+
+        if (index < total) {
+
+            setTimeout(renderBatch, 0);
+
+        } else {
+
+            // সব Row তৈরি শেষ
+
+            previousBetsContainer.style.visibility = "visible";
+
+            previousLoadingBar.style.display = "none";
+
+            // Previous Layout একসঙ্গে visible
+            if (previousPanel) {
+                previousPanel.style.display = "";
+            }
+
+            console.log("PREVIOUS BETS RENDERED:", total);
+        }
+    }
+
+    setTimeout(renderBatch, 0);
+}
+
+
+
+
+
+// =========================================
+// SAVE COMPLETED ROUND
+// =========================================
+
+function savePreviousRound() {
+
+    const completedPlayers = [
+        ...roundBets,
+        ...localRoundPlayers.values()
+    ];
+
+    // সব player-এর final state copy করা
+    previousRoundBets = completedPlayers.map(player => ({
+
+        id: player.id,
+
+        userId: player.userId,
+
+        avatar: player.avatar,
+
+        betAmount: Number(player.betAmount),
+
+        cashedOut: player.cashedOut === true,
+
+        cashoutMultiplier: Number(
+            player.cashoutMultiplier || 0
+        ),
+
+        winAmount: Number(
+            player.winAmount || 0
+        ),
+
+        lost: player.lost === true,
+
+        localPlayer: player.localPlayer === true
+
+    }));
+
+    // Highest bet first
+    previousRoundBets.sort((a, b) =>
+        b.betAmount - a.betAmount
+    );
+
+
+    console.log(
+        "PREVIOUS ROUND SAVED:",
+        previousRoundBets.length
+    );
+}
 
 // =========================================
 // APPEND ONE PLAYER
@@ -1379,11 +1630,13 @@ updateProgressProfiles();
 
 // নতুন Rotation শুরু
 startProfileRotation();
-
+// নতুন round-এর Local history শুরু
+localRoundPlayers.clear();
 // Add local active bets
 // Reset previous local player references
 localPlayers[1] = null;
 localPlayers[2] = null;
+
 
 // Restore active local bets
 resetLocalPlayers();
@@ -1447,27 +1700,65 @@ window.addEventListener("roundMultiplierUpdate", function (event) {
     updateDemoCashouts(multiplier);
 });
 
-// Crash
-window.addEventListener("roundCrashed", function () {
+// =========================================
+// ROUND CRASHED
+// =========================================
+window.addEventListener("roundCrashed", function (event) {
+// Save actual crash point
+const crashMultiplier =
+    event.detail?.crashPoint ??
+    event.detail?.multiplier;
 
+if (Number.isFinite(Number(crashMultiplier)) &&
+    crashMultiplier !== undefined &&
+    crashMultiplier !== null) {
+
+    previousCrashPoint = Number(crashMultiplier);
+
+} else {
+
+    const multiplierElement = document.getElementById("multiplier");
+
+    const displayedMultiplier = parseFloat(
+        multiplierElement?.textContent || ""
+    );
+
+    if (Number.isFinite(displayedMultiplier)) {
+        previousCrashPoint = displayedMultiplier;
+    }
+}
     roundRunning = false;
 
-    // Crash হওয়ার পর নতুন Player Reveal বন্ধ
+    // নতুন Player Reveal বন্ধ
     stopReveal();
 
-    // বর্তমান ৩টি Profile Image স্থির থাকবে
+    // Profile rotation বন্ধ
     stopProfileRotation();
 
-    // Remaining demo players lose
+    // সব Demo player-এর final result
     roundBets.forEach(player => {
 
         if (!player.cashedOut) {
             player.lost = true;
         }
+
     });
 
-    // Update visible rows
+    // নিজের Local Bet-এর final result
+    localRoundPlayers.forEach(player => {
+
+        if (!player.cashedOut) {
+            player.lost = true;
+        }
+
+    });
+
+    // Previous history সংরক্ষণ
+    savePreviousRound();
+    // Live Bet update
     renderLiveBets();
+
+    updateLiveProgress();
 
     console.log("LIVE BET: ROUND CRASHED");
 });
@@ -1476,11 +1767,20 @@ window.addEventListener("roundCrashed", function () {
     // =========================================
 
 console.log("LIVE BET SYSTEM READY");
+// =========================================
+// PREVIOUS TAB - REFRESH ONLY ON SELECTION
+// =========================================
+
+// =========================================
+// PREVIOUS TAB - REFRESH ONLY ON SELECTION
+// =========================================
+
 
 window.liveBetManager = {
 
     generateLiveBets,
     renderLiveBets,
+    renderPreviousBets,
 
     // Local Player API
     addLocalPlayer,
@@ -1490,9 +1790,13 @@ window.liveBetManager = {
 
     getLocalPlayer: (slot) => localPlayers[slot],
 
+    // Bet Data API
     getPlayers: () => allPlayerList,
     getRoundBets: () => roundBets,
-    getVisibleBets: () => visibleBets
+    getVisibleBets: () => visibleBets,
+
+    // Previous History API
+    getPreviousCrashPoint: () => previousCrashPoint
 };
 
 })();
