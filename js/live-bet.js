@@ -65,6 +65,7 @@ const liveBetRows = new Map();
     // =========================================
     // PLAYER DATA
     // =========================================
+    let overflowBets = [];
 let fastProfileChange = false;
     let allPlayerList = [];
     let roundBets = [];
@@ -951,6 +952,46 @@ const localRoundPlayers = new Map();
     }
 
 
+function getAllRankedPlayers() {
+
+    const allPlayers = [
+        ...roundBets,
+        ...localRoundPlayers.values()
+    ];
+
+    // Duplicate ID বাদ
+    const uniquePlayers = [
+        ...new Map(
+            allPlayers.map(player => [player.id, player])
+        ).values()
+    ];
+
+    // Highest Bet first
+    uniquePlayers.sort((a, b) =>
+        Number(b.betAmount) - Number(a.betAmount)
+    );
+
+    return uniquePlayers;
+}
+
+function refreshLiveRanking() {
+
+    const rankedPlayers = getAllRankedPlayers();
+
+    // শুধু Top 65 Live Chart-এ
+    visibleBets = rankedPlayers.slice(
+        0,
+        VISIBLE_TOP_PLAYERS
+    );
+
+    // বাকি Player আলাদা তালিকায়
+    overflowBets = rankedPlayers.slice(
+        VISIBLE_TOP_PLAYERS
+    );
+
+    renderLiveBets();
+}
+
 function addLocalPlayer(slot, amount) {
 
     const betAmount = Number(amount);
@@ -973,29 +1014,20 @@ function addLocalPlayer(slot, amount) {
     localPlayers[slot] = player;
     localRoundPlayers.set(player.id, player);
 
-    // Add local player
-    if (!visibleBets.some(item => item.id === player.id)) {
-        visibleBets.push(player);
-    }
-
-    // Sort all visible bets: highest amount first
-    visibleBets.sort((a, b) =>
-        b.betAmount - a.betAmount
-    );
-
-    // Rebuild DOM in sorted order
-    renderLiveBets();
+    // সব Player নতুন করে Rank অনুযায়ী সাজাও
+    refreshLiveRanking();
 
     updateLiveProgress();
 
-    console.log("LOCAL BET SORTED:", {
+    console.log("LOCAL BET ADDED:", {
         slot,
         amount: betAmount,
-        position: visibleBets.findIndex(
+        position: getAllRankedPlayers().findIndex(
             item => item.id === player.id
         ) + 1
     });
 }
+
 
 function removeLocalPlayer(slot) {
 
@@ -1003,13 +1035,17 @@ function removeLocalPlayer(slot) {
 
     if (!player) return;
 
+    localRoundPlayers.delete(player.id);
+
     visibleBets = visibleBets.filter(item =>
-        item !== player
+        item.id !== player.id
     );
 
     removeLiveBetRow(player);
 
     localPlayers[slot] = null;
+
+    refreshLiveRanking();
 
     updateLiveProgress();
 }
@@ -1052,16 +1088,18 @@ function revealNextLiveBet() {
     if (revealIndex >= pendingLiveBets.length) {
 
         stopReveal();
-
         return;
     }
 
     const player = pendingLiveBets[revealIndex];
 
-visibleBets.push(player);
+    // Player visible list-এ যোগ করো
+    if (!visibleBets.some(item => item.id === player.id)) {
+        visibleBets.push(player);
+    }
 
-// সব player-কে amount অনুযায়ী সাজিয়ে render
-renderLiveBets();
+    // Amount অনুযায়ী সাজিয়ে Render
+    renderLiveBets();
 
     revealIndex++;
 
@@ -1205,18 +1243,41 @@ function renderPreviousBets() {
             text-align:center;
         `;
 
-        // শুধু Circular Spinner
-        previousLoadingBar.innerHTML = `
-            <div style="
-                width:30px;
-                height:30px;
-                border:3px solid #343638;
-                border-top-color:rgb(52,180,255);
-                border-radius:50%;
-                animation:previousSpin .7s linear infinite;
-                margin:0 auto;
-            "></div>
-        `;
+// All Bets-এর মতো SVG Circular Spinner
+previousLoadingBar.innerHTML = `
+    <div style="
+        width:30px;
+        height:30px;
+        margin:0 auto;
+    ">
+        <svg
+            width="30"
+            height="30"
+            viewBox="0 0 30 30"
+            style="animation:previousSpin 1s linear infinite;"
+        >
+            <circle
+                cx="15"
+                cy="15"
+                r="12.5"
+                fill="none"
+                stroke="rgba(85,85,85,0.333)"
+                stroke-width="3"
+            />
+
+            <circle
+                cx="15"
+                cy="15"
+                r="12.5"
+                fill="none"
+                stroke="#ffffff"
+                stroke-width="3"
+                stroke-linecap="round"
+                stroke-dasharray="19.635 78.54"
+            />
+        </svg>
+    </div>
+`;
 
         previousBetsContainer.parentElement.insertBefore(
             previousLoadingBar,
@@ -1230,13 +1291,13 @@ function renderPreviousBets() {
         const style = document.createElement("style");
         style.id = "previous-spinner-style";
 
-        style.textContent = `
-            @keyframes previousSpin {
-                to {
-                    transform: rotate(360deg);
-                }
+    style.textContent = `
+        @keyframes previousSpin {
+            to {
+                transform: rotate(360deg);
             }
-        `;
+        }
+    `;
 
         document.head.appendChild(style);
     }
@@ -1437,16 +1498,39 @@ function removeLiveBetRow(player) {
 
 function renderLiveBets() {
 
+    // সব Player-এর Ranking
+    const rankedPlayers = getAllRankedPlayers();
+
+    // Top 65
+    const topPlayers = rankedPlayers.slice(
+        0,
+        VISIBLE_TOP_PLAYERS
+    );
+
+    // Top 65-এর বাইরে থাকা Player
+    overflowBets = rankedPlayers.slice(
+        VISIBLE_TOP_PLAYERS
+    );
+
+    // আগে থেকে Reveal হওয়া Player-দেরই দেখাবে
+    const visibleIds = new Set(
+        visibleBets.map(player => player.id)
+    );
+
+    visibleBets = topPlayers.filter(player =>
+        visibleIds.has(player.id) || player.localPlayer
+    );
+
     // Highest bet first
     visibleBets.sort((a, b) =>
         Number(b.betAmount) - Number(a.betAmount)
     );
 
-    const visibleIds = new Set();
+    const currentVisibleIds = new Set();
 
     visibleBets.forEach(player => {
 
-        visibleIds.add(player.id);
+        currentVisibleIds.add(player.id);
 
         let row = liveBetRows.get(player.id);
 
@@ -1456,15 +1540,14 @@ function renderLiveBets() {
             updateLiveBetRow(player);
         }
 
-        // গুরুত্বপূর্ণ:
-        // Existing row-ও নতুন serial অনুযায়ী reposition হবে
+        // আগের মতো DOM reposition
         betsContainer.appendChild(row);
     });
 
-    // Remove rows no longer visible
+    // Top 65-এর বাইরে গেলে Row সরবে
     for (const [id, row] of liveBetRows) {
 
-        if (!visibleIds.has(id)) {
+        if (!currentVisibleIds.has(id)) {
 
             row.remove();
             liveBetRows.delete(id);
@@ -1582,16 +1665,6 @@ function localBetLost(slot) {
     updateLiveProgress();
 }
 
-    // =========================================
-    // CONNECT BALANCE MANAGER
-    // Local Bet-এর balance logic পরিবর্তন হবে না
-    // =========================================
-
-
-
-    // =========================================
-    // NEW ROUND
-    // =========================================
 
 // =========================================
 // PREPARE NEW ROUND
@@ -1767,15 +1840,11 @@ if (Number.isFinite(Number(crashMultiplier)) &&
     // =========================================
 
 console.log("LIVE BET SYSTEM READY");
+
+
 // =========================================
 // PREVIOUS TAB - REFRESH ONLY ON SELECTION
 // =========================================
-
-// =========================================
-// PREVIOUS TAB - REFRESH ONLY ON SELECTION
-// =========================================
-
-
 window.liveBetManager = {
 
     generateLiveBets,

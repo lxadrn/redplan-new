@@ -126,7 +126,7 @@ document.addEventListener("DOMContentLoaded", () => {
         // Minimum 2 seconds loading
         const remaining = Math.max(
             0,
-            2000 - (Date.now() - startTime)
+            1000 - (Date.now() - startTime)
         );
 
         setTimeout(() => {
@@ -185,33 +185,27 @@ document.addEventListener("DOMContentLoaded", () => {
         // PANEL SWITCHING
         // =====================================
 
-        Object.entries(panels).forEach(([key, id]) => {
+   // =====================================
+// PANEL SWITCHING
+// =====================================
 
-            const panel = document.getElementById(id);
+Object.entries(panels).forEach(([key, id]) => {
 
-            if (!panel) return;
+    const panel = document.getElementById(id);
 
-            // All Bets Progress কখনো hide হবে না
-            if (key === "all-bets") {
+    if (!panel) return;
 
-                panel.classList.add("active");
-                panel.style.setProperty("display", "block", "important");
+    const isSelected = key === selectedTab;
 
-                return;
-            }
+    panel.classList.toggle("active", isSelected);
 
-            // Previous এবং Top তাদের Tab অনুযায়ী
-            const isSelected = key === selectedTab;
+    panel.style.setProperty(
+        "display",
+        isSelected ? "block" : "none",
+        "important"
+    );
 
-            panel.classList.toggle("active", isSelected);
-
-            panel.style.setProperty(
-                "display",
-                isSelected ? "block" : "none",
-                "important"
-            );
-
-        });
+});
 
 
         // =====================================
@@ -343,5 +337,41 @@ document.addEventListener("DOMContentLoaded", () => {
     if (progressFill) {
         progressFill.style.width = "75%";
     }
+
+});
+
+
+
+
+
+
+
+/* =================================
+   TOP BET TAB SWITCHING
+================================= */
+
+document.addEventListener("DOMContentLoaded", () => {
+
+    const topBetTabs = document.querySelectorAll(".top-bet-tab");
+
+    topBetTabs.forEach(tab => {
+
+        tab.addEventListener("click", () => {
+
+            const group = tab.dataset.tabGroup;
+
+            // একই গ্রুপের আগের Active সরানো
+            document.querySelectorAll(
+                `.top-bet-tab[data-tab-group="${group}"]`
+            ).forEach(item => {
+                item.classList.remove("active");
+            });
+
+            // ক্লিক করা Tab Active করা
+            tab.classList.add("active");
+
+        });
+
+    });
 
 });

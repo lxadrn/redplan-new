@@ -5,9 +5,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>RedPlan</title>
-
     <!-- CSS FILES -->
     <link rel="stylesheet" href="css/style.css">
         <link rel="stylesheet" href="css/previouse-history.css">
@@ -52,11 +50,12 @@
             </div>
         </header>
 
-        <!-- ==============================
-             MAIN LAYOUT
-        ============================== -->
+
         <main id="main-layout">
-            <!-- PREVIOUS HISTORY -->
+
+            <!-- ==============================
+                 Previouse History
+            ============================== -->
             <section id="previous-history">
                     <!-- HISTORY TABS -->
                     <div id="history-tabs">
@@ -73,6 +72,7 @@
 
                 <!-- HISTORY CONTENT -->
                     <div id="history-content">
+
                         <div id="history-top-container">
                             <div id="liveBetProgressLayout" class="history-panel active">
                                 <!-- TOP SECTION -->
@@ -122,7 +122,53 @@
                                 </div>
                             </div>
                             <div id="topBetLayout" class="history-panel">
-                                Top Bet History
+
+                                <!-- X / WIN / ROUND -->
+                                <div id="top-bet-top">
+
+                                    <div class="top-bet-tab active"
+                                        data-tab-group="result"
+                                        data-tab="x">
+                                        X
+                                    </div>
+
+                                    <div class="top-bet-tab"
+                                        data-tab-group="result"
+                                        data-tab="win">
+                                        Win
+                                    </div>
+
+                                    <div class="top-bet-tab"
+                                        data-tab-group="result"
+                                        data-tab="round">
+                                        Round
+                                    </div>
+
+                                </div>
+
+                                <!-- DAY / MONTH / YEAR -->
+                                <div id="top-bet-bottom">
+
+                                    <div class="top-bet-tab active"
+                                        data-tab-group="period"
+                                        data-tab="day">
+                                        Day
+                                    </div>
+
+                                    <div class="top-bet-tab"
+                                        data-tab-group="period"
+                                        data-tab="month">
+                                        Month
+                                    </div>
+
+                                    <div class="top-bet-tab"
+                                        data-tab-group="period"
+                                        data-tab="year">
+                                        Year
+                                    </div>
+
+                                </div>
+
                             </div>
                         </div>
 
@@ -155,13 +201,11 @@
                             <!-- PREVIOUS -->
                             <div id="previouse-top-list" class="history-list">
                                 <!-- JavaScript এখানে Previous Bet তৈরি করবে -->
-                                Previouse Layout
                             </div>
 
                             <!-- TOP -->
                             <div id="previouse-bets-list" class="history-list">
                                 <!-- JavaScript এখানে Top Bet তৈরি করবে -->
-                                Top Layout
                             </div>
 
                         </div>
@@ -183,8 +227,9 @@
                     </div>
                 </div>
             </section>
+
             <!-- ==============================
-                 PLANE LAYOUT
+                 Plan Layout
             ============================== -->
             <div id="plane-parent-layout">
                 <section id="plane-layout">
@@ -701,6 +746,10 @@
 
                 </div>
             </div>
+
+            <!-- ==============================
+                 Popup Layout
+            ============================== -->
             <div id="popup-parent">
                     <div id="cashoutPopupLayout">
                         <div id="cashoutPop1">
@@ -759,7 +808,6 @@
                         </div>
                     </div>
             </div>
-
         </main>
 
     </div>

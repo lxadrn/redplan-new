@@ -49,7 +49,10 @@
     color: #a3a3a3;
     font-size: 12px;
     font-weight: 400;
-    letter-spacing: -.18px;
+    letter-spacing: 0.2px;
+    font-family: 'Inter', sans-serif;
+    -webkit-text-stroke: 0.10px;
+    transform: scaleY(.99);
 
     transition: background-color .25s ease-in, color .25s ease-in;
 
@@ -212,6 +215,93 @@
 .history-panel.active {
     display: flex;
 }
+
+#topBetLayout {
+    height: 76px;
+    width: 100%;
+    padding: 4px;
+    box-sizing: border-box;
+
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+/* TOP & BOTTOM CONTAINERS */
+#top-bet-top,
+#top-bet-bottom {
+    width: 100%;
+    height: 32px;
+    flex: 0 0 32px;
+    min-height: 32px;
+
+    display: flex;
+    align-items: center;
+
+    box-sizing: border-box;
+}
+
+#top-bet-bottom {
+    margin-top: 4px;
+}
+
+/* ALL TABS */
+.top-bet-tab {
+    flex-grow: 1;
+    width: 100%;
+    height: 100%;
+
+    text-align: center;
+    background: transparent;
+    border-radius: 32px;
+
+    border: none;
+    outline: none;
+    box-shadow: none;
+
+    padding: 0;
+
+    color: #a3a3a3;
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: 0.2px;
+    font-family: 'Inter', sans-serif;
+    -webkit-text-stroke: 0.05px;
+    transform: scaleY(.99);
+
+   
+
+    transition: background-color .25s ease-in,
+                color .25s ease-in;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    cursor: pointer;
+}
+
+/* UNSELECTED TAB HOVER */
+.top-bet-tab:not(.active):hover {
+    color: red;
+    cursor: pointer;
+}
+
+/* ACTIVE TAB */
+.top-bet-tab.active {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: 12px;
+    cursor: default;
+}
+
+/* ACTIVE TAB HOVER */
+.top-bet-tab.active:hover {
+    color: #ffffff;
+    cursor: default;
+}
+
+
 
 
 /* ==============================
@@ -677,7 +767,7 @@
     font-size: 12px;
     font-weight: 500;
 
-    -webkit-text-stroke: 0.17px;
+    -webkit-text-stroke: 0.18px;
     transform: scaleY(.99);
 }
 
