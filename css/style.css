@@ -744,14 +744,14 @@ body {
         max-width: none;
         flex-shrink: 0;
         align-self: center;
-        margin: 12px 0 0;
+        margin: 10px 0 0;
         left: auto;
         transform: none;
     }
 
     .progress-bottom-image img {
         width: 58%;
-        margin: 10px auto 0;
+        margin: 8px auto 0;
     }
     
      #multiplier {
