@@ -1202,6 +1202,7 @@ function updateLiveBetRow(player) {
 
 
 
+
 function renderPreviousBets() {
 
     if (!previousBetsContainer) return;
@@ -1213,71 +1214,99 @@ function renderPreviousBets() {
     const renderToken = ++previousRenderToken;
 
     const total = previousRoundBets.length;
-    const BATCH_SIZE = 100;
+
+    // প্রতি frame-এ অল্প সংখ্যক Row তৈরি হবে
+    const BATCH_SIZE = 25;
+
     let index = 0;
 
-    // Previous এবং Live layout hide
-    if (previousPanel) {
-        previousPanel.style.display = "none";
+    // =========================================
+    // LAYOUT HIDE
+    // =========================================
+
+    if (previousPanel) previousPanel.style.display = "none";
+    if (livePanel) livePanel.style.display = "none";
+    if (liveBetsList) liveBetsList.style.display = "none";
+
+    // =========================================
+    // SPINNER STYLE
+    // =========================================
+
+    if (!document.getElementById("previous-spinner-style")) {
+
+        const style = document.createElement("style");
+
+        style.id = "previous-spinner-style";
+
+        style.textContent = `
+            @keyframes previousSpin {
+                from {
+                    transform: rotate(0deg);
+                }
+                to {
+                    transform: rotate(360deg);
+                }
+            }
+
+            #previous-loading svg {
+                display: block;
+                width: 30px;
+                height: 30px;
+                transform-origin: 50% 50%;
+                animation: previousSpin 700ms linear infinite;
+                will-change: transform;
+                backface-visibility: hidden;
+            }
+        `;
+
+        document.head.appendChild(style);
     }
 
-    if (livePanel) {
-        livePanel.style.display = "none";
-    }
+    // =========================================
+    // SPINNER CREATE
+    // =========================================
 
-    if (liveBetsList) {
-        liveBetsList.style.display = "none";
-    }
-
-    // Loading spinner তৈরি
     if (!previousLoadingBar) {
 
         previousLoadingBar = document.createElement("div");
+
         previousLoadingBar.id = "previous-loading";
 
         previousLoadingBar.style.cssText = `
-            width:100%;
-            padding:20px;
-            box-sizing:border-box;
-            display:none;
-            text-align:center;
+            width: 100%;
+            min-height: 100px;
+            padding: 20px;
+            box-sizing: border-box;
+            display: none;
+            align-items: center;
+            justify-content: center;
         `;
 
-// All Bets-এর মতো SVG Circular Spinner
-previousLoadingBar.innerHTML = `
-    <div style="
-        width:30px;
-        height:30px;
-        margin:0 auto;
-    ">
-        <svg
-            width="30"
-            height="30"
-            viewBox="0 0 30 30"
-            style="animation:previousSpin 1s linear infinite;"
-        >
-            <circle
-                cx="15"
-                cy="15"
-                r="12.5"
-                fill="none"
-                stroke="rgba(85,85,85,0.333)"
-                stroke-width="3"
-            />
+        previousLoadingBar.innerHTML = `
+            <svg viewBox="0 0 30 30">
 
-            <circle
-                cx="15"
-                cy="15"
-                r="12.5"
-                fill="none"
-                stroke="#ffffff"
-                stroke-width="3"
-                stroke-linecap="round"
-                stroke-dasharray="19.635 78.54"
-            />
-        </svg>
-    </div>
-`;
+                <circle
+                    cx="15"
+                    cy="15"
+                    r="12.5"
+                    fill="none"
+                    stroke="rgba(85,85,85,0.333)"
+                    stroke-width="3"
+                />
+
+                <circle
+                    cx="15"
+                    cy="15"
+                    r="12.5"
+                    fill="none"
+                    stroke="#ffffff"
+                    stroke-width="3"
+                    stroke-linecap="round"
+                    stroke-dasharray="19.635 78.54"
+                />
+
+            </svg>
+        `;
 
         previousBetsContainer.parentElement.insertBefore(
             previousLoadingBar,
@@ -1285,28 +1314,15 @@ previousLoadingBar.innerHTML = `
         );
     }
 
-    // Spinner animation
-    if (!document.getElementById("previous-spinner-style")) {
-
-        const style = document.createElement("style");
-        style.id = "previous-spinner-style";
-
-    style.textContent = `
-        @keyframes previousSpin {
-            to {
-                transform: rotate(360deg);
-            }
-        }
-    `;
-
-        document.head.appendChild(style);
-    }
-
-    previousLoadingBar.style.display = "block";
+    previousLoadingBar.style.display = "flex";
 
     previousBetsContainer.style.visibility = "hidden";
 
     previousBetsContainer.replaceChildren();
+
+    // =========================================
+    // CREATE PREVIOUS ROW
+    // =========================================
 
     function createPreviousRow(bet) {
 
@@ -1342,29 +1358,31 @@ previousLoadingBar.innerHTML = `
             </div>
         `;
 
-        const xElement = row.querySelector(".x");
-        const winElement = row.querySelector(".win");
-
         if (cashedOut) {
 
             row.classList.add("cashout");
 
-            xElement.innerHTML = `
+            row.querySelector(".x").innerHTML = `
                 <span style="color:${getMultiplierColor(multiplier)}">
                     ${multiplier.toFixed(2)}x
                 </span>
             `;
 
-            winElement.textContent = money(bet.winAmount);
+            row.querySelector(".win").textContent =
+                money(bet.winAmount);
 
         } else {
 
             row.classList.add("lost");
-            xElement.textContent = "";
+
         }
 
         return row;
     }
+
+    // =========================================
+    // BATCH RENDER
+    // =========================================
 
     function renderBatch() {
 
@@ -1372,39 +1390,62 @@ previousLoadingBar.innerHTML = `
 
         const fragment = document.createDocumentFragment();
 
-        const end = Math.min(index + BATCH_SIZE, total);
+        const end = Math.min(
+            index + BATCH_SIZE,
+            total
+        );
 
         for (; index < end; index++) {
 
             fragment.appendChild(
                 createPreviousRow(previousRoundBets[index])
             );
+
         }
 
         previousBetsContainer.appendChild(fragment);
 
+        // আরও Row বাকি থাকলে পরবর্তী frame-এ render
         if (index < total) {
 
-            setTimeout(renderBatch, 0);
+            requestAnimationFrame(renderBatch);
 
-        } else {
-
-            // সব Row তৈরি শেষ
-
-            previousBetsContainer.style.visibility = "visible";
-
-            previousLoadingBar.style.display = "none";
-
-            // Previous Layout একসঙ্গে visible
-            if (previousPanel) {
-                previousPanel.style.display = "";
-            }
-
-            console.log("PREVIOUS BETS RENDERED:", total);
+            return;
         }
+
+        // =====================================
+        // RENDER COMPLETE
+        // =====================================
+
+        if (renderToken !== previousRenderToken) return;
+
+        previousBetsContainer.style.visibility = "visible";
+
+        previousLoadingBar.style.display = "none";
+
+        if (previousPanel) {
+            previousPanel.style.display = "";
+        }
+
+        console.log("PREVIOUS BETS RENDERED:", total);
     }
 
-    setTimeout(renderBatch, 0);
+    // =========================================
+    // START AFTER SPINNER PAINT
+    // =========================================
+
+    requestAnimationFrame(() => {
+
+        requestAnimationFrame(() => {
+
+            if (renderToken !== previousRenderToken) return;
+
+            renderBatch();
+
+        });
+
+    });
+
 }
 
 
